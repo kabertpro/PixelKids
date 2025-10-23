@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PixelKids Gallery - Arte Pixel Hecho por Niños</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-orange: #FF6B35;
+            --secondary-orange: #FF8C42;
+            --light-orange: #FFB88C;
+            --dark-orange: #E55527;
+            --accent: #FFF5E6;
+            --text-dark: #2C3E50;
+            --white: #FFFFFF;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary-orange), var(--secondary-orange));
+            color: var(--white);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        nav {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 2rem;
+            flex-wrap: wrap;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            color: var(--white);
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            background: rgba(255,255,255,0.2);
+            transform: translateY(-2px);
+        }
+
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--white);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        main {
+            min-height: calc(100vh - 200px);
+        }
+
+        .section {
+            display: none;
+            padding: 3rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            animation: fadeIn 0.5s;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hero {
+            background: linear-gradient(135deg, var(--accent), var(--light-orange));
+            padding: 4rem 2rem;
+            text-align: center;
+            border-radius: 20px;
+            margin-bottom: 3rem;
+        }
+
+        .hero h1 {
+            color: var(--primary-orange);
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            color: var(--text-dark);
+            margin-bottom: 2rem;
+        }
+
+        .qr-scanner-container {
+            background: var(--white);
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 5px 20px rgba(255,107,53,0.3);
+            margin: 2rem auto;
+            max-width: 600px;
+        }
+
+        .qr-scanner-container h2 {
+            color: var(--primary-orange);
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        #qr-reader {
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 1rem auto;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--primary-orange), var(--secondary-orange));
+            color: var(--white);
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(255,107,53,0.4);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(255,107,53,0.6);
+        }
+
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .product-card {
+            background: var(--white);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .product-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 30px rgba(255,107,53,0.3);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 250px;
+            background: linear-gradient(135deg, var(--light-orange), var(--accent));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .pixel-art {
+            width: 80%;
+            height: 80%;
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            grid-template-rows: repeat(8, 1fr);
+            gap: 2px;
+        }
+
+        .pixel {
+            background: var(--primary-orange);
+            opacity: 0.7;
+        }
+
+        .product-info {
+            padding: 1.5rem;
+        }
+
+        .product-info h3 {
+            color: var(--primary-orange);
+            margin-bottom: 0.5rem;
+            font-size: 1.3rem;
+        }
+
+        .product-info .price {
+            color: var(--dark-orange);
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin: 0.5rem 0;
+        }
+
+        .product-info .artist {
+            color: #666;
+            font-style: italic;
+            font-size: 0.9rem;
+        }
+
+        .about-content {
+            background: var(--white);
+            padding: 3rem;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .about-content h2 {
+            color: var(--primary-orange);
+            font-size: 2.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .about-content p {
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+            line-height: 1.8;
+        }
+
+        .contact-container {
+            background: var(--white);
+            padding: 3rem;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .contact-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            color: var(--text-dark);
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            padding: 1rem;
+            border: 2px solid var(--light-orange);
+            border-radius: 10px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary-orange);
+            box-shadow: 0 0 0 3px rgba(255,107,53,0.1);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 150px;
+        }
+
+        .product-detail {
+            background: var(--white);
+            padding: 3rem;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .product-detail-header {
+            display: flex;
+            gap: 2rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .product-detail-image {
+            flex: 1;
+            min-width: 300px;
+            height: 400px;
+            background: linear-gradient(135deg, var(--light-orange), var(--accent));
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 6rem;
+        }
+
+        .product-detail-info {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .product-detail-info h2 {
+            color: var(--primary-orange);
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .product-detail-info .price {
+            font-size: 2rem;
+            color: var(--dark-orange);
+            font-weight: bold;
+            margin: 1rem 0;
+        }
+
+        .back-btn {
+            background: #6c757d;
+            margin-bottom: 2rem;
+        }
+
+        .cart-icon {
+            margin-left: 0.5rem;
+        }
+
+        footer {
+            background: var(--text-dark);
+            color: var(--white);
+            text-align: center;
+            padding: 2rem;
+            margin-top: 3rem;
+        }
+
+        .scan-result {
+            background: var(--accent);
+            padding: 1rem;
+            border-radius: 10px;
+            margin-top: 1rem;
+            text-align: center;
+        }
+
+        @media (max-width: 768px) {
+            .menu-toggle {
+                display: block;
+            }
+
+            .nav-links {
+                display: none;
+                flex-direction: column;
+                width: 100%;
+                gap: 0;
+                margin-top: 1rem;
+            }
+
+            .nav-links.active {
+                display: flex;
+            }
+
+            .nav-links a {
+                padding: 1rem;
+                border-bottom: 1px solid rgba(255,255,255,0.1);
+            }
+
+            .hero h1 {
+                font-size: 2rem;
+            }
+
+            .hero p {
+                font-size: 1.1rem;
+            }
+
+            .products-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .product-detail-header {
+                flex-direction: column;
+            }
+
+            nav {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo">🎨 PixelKids Gallery</div>
+            <button class="menu-toggle" onclick="toggleMenu()">☰</button>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="#" class="nav-link active" data-section="home">Home</a></li>
+                <li><a href="#" class="nav-link" data-section="about">Quienes Somos</a></li>
+                <li><a href="#" class="nav-link" data-section="products">Productos</a></li>
+                <li><a href="#" class="nav-link" data-section="contact">Contacto</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <!-- HOME SECTION -->
+        <section id="home" class="section active">
+            <div class="hero">
+                <h1>🎨 Bienvenido a PixelKids Gallery</h1>
+                <p>Arte Pixel único creado por jóvenes artistas</p>
+            </div>
+
+            <div class="qr-scanner-container">
+                <h2>📱 Escanea el código QR del producto</h2>
+                <p style="text-align: center; margin-bottom: 1rem;">Usa la cámara para escanear el QR en el producto físico</p>
+                <div style="text-align: center; margin-bottom: 1rem;">
+                    <button id="start-scan" class="btn" onclick="startScanner()">Iniciar Escáner</button>
+                    <button id="stop-scan" class="btn" onclick="stopScanner()" style="display: none;">Detener Escáner</button>
+                </div>
+                <div id="qr-reader" style="display: none;"></div>
+                <div id="scan-result" class="scan-result" style="display: none;"></div>
+            </div>
+
+            <div style="max-width: 800px; margin: 3rem auto; text-align: center;">
+                <h2 style="color: var(--primary-orange); margin-bottom: 1rem;">Productos Destacados</h2>
+                <p style="margin-bottom: 2rem;">Explora nuestra colección de arte pixel hecho con amor por niños talentosos</p>
+                <button class="btn" onclick="showSection('products')">Ver Todos los Productos</button>
+            </div>
+        </section>
+
+        <!-- ABOUT SECTION -->
+        <section id="about" class="section">
+            <div class="about-content">
+                <h2>Quiénes Somos</h2>
+                <p>
+                    <strong>PixelKids Gallery</strong> es una galería de arte única dedicada a promover el talento artístico de los niños a través del arte pixel. Creemos que cada niño es un artista en potencia y merecen una plataforma para mostrar su creatividad al mundo.
+                </p>
+                <p>
+                    Nuestra misión es inspirar, educar y empoderar a jóvenes artistas, brindándoles las herramientas y el espacio para expresar su imaginación a través del arte digital. Cada pieza en nuestra galería cuenta una historia única y refleja la visión creativa de su joven creador.
+                </p>
+                <p>
+                    Fundada en 2024, PixelKids Gallery ha crecido para convertirse en una comunidad vibrante de artistas emergentes, familias y amantes del arte. Trabajamos directamente con escuelas, centros comunitarios y programas de arte para descubrir y nutrir el talento joven.
+                </p>
+                <h3 style="color: var(--primary-orange); margin-top: 2rem; margin-bottom: 1rem;">Nuestros Valores</h3>
+                <p>
+                    ✨ <strong>Creatividad:</strong> Fomentamos la expresión artística sin límites<br>
+                    🎯 <strong>Inclusión:</strong> Todos los niños merecen la oportunidad de crear<br>
+                    💡 <strong>Innovación:</strong> Combinamos arte tradicional con tecnología moderna<br>
+                    ❤️ <strong>Comunidad:</strong> Construimos un espacio seguro para jóvenes artistas
+                </p>
+            </div>
+        </section>
+
+        <!-- PRODUCTS SECTION -->
+        <section id="products" class="section">
+            <h2 style="color: var(--primary-orange); font-size: 2.5rem; margin-bottom: 2rem; text-align: center;">
+                Nuestra Colección
+            </h2>
+            <div class="products-grid" id="productsGrid"></div>
+        </section>
+
+        <!-- PRODUCT DETAIL SECTION -->
+        <section id="product-detail" class="section">
+            <div class="product-detail">
+                <button class="btn back-btn" onclick="showSection('products')">← Volver a Productos</button>
+                <div class="product-detail-header">
+                    <div class="product-detail-image" id="detailImage"></div>
+                    <div class="product-detail-info">
+                        <h2 id="detailTitle"></h2>
+                        <p class="artist" id="detailArtist"></p>
+                        <p class="price" id="detailPrice"></p>
+                        <p id="detailDescription"></p>
+                        <button class="btn" style="margin-top: 1rem;">
+                            🛒 Agregar al Carrito
+                        </button>
+                    </div>
+                </div>
+                <div style="margin-top: 2rem;">
+                    <h3 style="color: var(--primary-orange); margin-bottom: 1rem;">Sobre esta obra</h3>
+                    <p id="detailLongDescription"></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- CONTACT SECTION -->
+        <section id="contact" class="section">
+            <div class="contact-container">
+                <h2 style="color: var(--primary-orange); margin-bottom: 1.5rem; text-align: center;">Contáctanos</h2>
+                <p style="text-align: center; margin-bottom: 2rem;">¿Tienes preguntas? ¡Nos encantaría saber de ti!</p>
+                <form class="contact-form" onsubmit="handleSubmit(event)">
+                    <div class="form-group">
+                        <label for="name">Nombre</label>
+                        <input type="text" id="name" name="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" name="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="message">Mensaje</label>
+                        <textarea id="message" name="message" required></textarea>
+                    </div>
+                    <button type="submit" class="btn">Enviar Mensaje</button>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2025 PixelKids Gallery. Todos los derechos reservados.</p>
+        <p>Arte hecho con ❤️ por jóvenes artistas</p>
+    </footer>
+
+    <script>
+        const products = [
+            { id: 1, name: "Sunset Dreams", artist: "María García (10 años)", price: "$45.00", emoji: "🌅", description: "Un hermoso atardecer pixelado", longDesc: "Esta obra captura la magia de un atardecer visto a través de los ojos de una niña de 10 años. Los colores vibrantes y la composición simple pero efectiva demuestran un talento natural para el diseño." },
+            { id: 2, name: "Space Adventure", artist: "Carlos Ruiz (9 años)", price: "$42.00", emoji: "🚀", description: "Explorando el cosmos en píxeles", longDesc: "Carlos soñaba con ser astronauta cuando creó esta pieza. Cada píxel representa una estrella en su imaginario viaje espacial." },
+            { id: 3, name: "Forest Guardian", artist: "Ana López (11 años)", price: "$48.00", emoji: "🌳", description: "Protector del bosque mágico", longDesc: "Inspirada en los cuentos de hadas, Ana creó este guardián del bosque que protege la naturaleza. Una obra llena de imaginación y amor por el medio ambiente." },
+            { id: 4, name: "Ocean Waves", artist: "Diego Martínez (8 años)", price: "$40.00", emoji: "🌊", description: "Olas del mar en movimiento", longDesc: "Diego vive cerca del mar y quiso capturar el movimiento de las olas. Su primera obra de arte digital, creada con mucha paciencia y dedicación." },
+            { id: 5, name: "Rainbow City", artist: "Sofia Torres (10 años)", price: "$46.00", emoji: "🌈", description: "Ciudad de colores vibrantes", longDesc: "Una ciudad imaginaria donde todo es posible. Sofia combinó su amor por la arquitectura y los colores para crear esta vibrante metrópolis pixelada." },
+            { id: 6, name: "Butterfly Garden", artist: "Lucas Fernández (9 años)", price: "$43.00", emoji: "🦋", description: "Jardín de mariposas coloridas", longDesc: "Después de visitar un mariposario, Lucas quedó fascinado y decidió crear su propio jardín digital lleno de estas hermosas criaturas." },
+            { id: 7, name: "Mountain Peak", artist: "Emma Rodríguez (11 años)", price: "$47.00", emoji: "⛰️", description: "Cima nevada majestuosa", longDesc: "Emma captura la majestuosidad de las montañas nevadas. Su atención al detalle en los tonos de azul y blanco es impresionante." },
+            { id: 8, name: "Starry Night", artist: "Juan Pérez (10 años)", price: "$44.00", emoji: "⭐", description: "Noche estrellada mágica", longDesc: "Inspirado por Van Gogh pero con su propio estilo pixel, Juan creó esta interpretación única de una noche estrellada." },
+            { id: 9, name: "Candy Land", artist: "Isabella Santos (8 años)", price: "$41.00", emoji: "🍭", description: "Tierra de dulces soñados", longDesc: "El mundo dulce y colorido de Isabella cobra vida en píxeles. Una obra que refleja la alegría y la inocencia de la infancia." },
+            { id: 10, name: "Robot Friend", artist: "Miguel Ángel (9 años)", price: "$42.00", emoji: "🤖", description: "Compañero robótico amigable", longDesc: "Miguel Ángel diseñó el robot que siempre quiso tener como amigo. Una combinación perfecta de tecnología y amistad." },
+            { id: 11, name: "Magic Castle", artist: "Valentina Cruz (11 años)", price: "$49.00", emoji: "🏰", description: "Castillo encantado", longDesc: "Un castillo de cuento de hadas donde viven princesas valientes y dragones amigables. La imaginación de Valentina no tiene límites." },
+            { id: 12, name: "Pizza Party", artist: "Tomás Vargas (10 años)", price: "$40.00", emoji: "🍕", description: "Fiesta de pizza deliciosa", longDesc: "¿Qué hay mejor que una pizza? Tomás creó esta divertida obra que combina su amor por el arte y su comida favorita." }
+        ];
+
+        let html5QrCode = null;
+
+        function renderProducts() {
+            const grid = document.getElementById('productsGrid');
+            grid.innerHTML = products.map(product => `
+                <div class="product-card" onclick="showProductDetail(${product.id})">
+                    <div class="product-image">
+                        <div style="font-size: 5rem;">${product.emoji}</div>
+                    </div>
+                    <div class="product-info">
+                        <h3>${product.name}</h3>
+                        <p class="artist">${product.artist}</p>
+                        <p class="price">${product.price}</p>
+                        <p>${product.description}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function showProductDetail(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            document.getElementById('detailImage').innerHTML = `<div style="font-size: 8rem;">${product.emoji}</div>`;
+            document.getElementById('detailTitle').textContent = product.name;
+            document.getElementById('detailArtist').textContent = `Por ${product.artist}`;
+            document.getElementById('detailPrice').textContent = product.price;
+            document.getElementById('detailDescription').textContent = product.description;
+            document.getElementById('detailLongDescription').textContent = product.longDesc;
+
+            showSection('product-detail');
+        }
+
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById(sectionId).classList.add('active');
+
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+                if (link.dataset.section === sectionId) {
+                    link.classList.add('active');
+                }
+            });
+
+            window.scrollTo(0, 0);
+        }
+
+        function toggleMenu() {
+            document.getElementById('navLinks').classList.toggle('active');
+        }
+
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const section = e.target.dataset.section;
+                showSection(section);
+                if (window.innerWidth <= 768) {
+                    toggleMenu();
+                }
+            });
+        });
+
+        function handleSubmit(e) {
+            e.preventDefault();
+            alert('¡Gracias por tu mensaje! Te contactaremos pronto.');
+            e.target.reset();
+        }
+
+        function startScanner() {
+            const qrReader = document.getElementById('qr-reader');
+            const startBtn = document.getElementById('start-scan');
+            const stopBtn = document.getElementById('stop-scan');
+            const resultDiv = document.getElementById('scan-result');
+
+            qrReader.style.display = 'block';
+            startBtn.style.display = 'none';
+            stopBtn.style.display = 'inline-block';
+            resultDiv.style.display = 'none';
+
+            html5QrCode = new Html5Qrcode("qr-reader");
+            
+            html5QrCode.start(
+                { facingMode: "environment" },
+                {
+                    fps: 10,
+                    qrbox: { width: 250, height: 250 }
+                },
+                (decodedText, decodedResult) => {
+                    console.log(`QR escaneado: ${decodedText}`);
+                    handleQRCode(decodedText);
+                },
+                (errorMessage) => {
+                    // Silenciar errores de escaneo continuo
+                }
+            ).catch((err) => {
+                console.error('Error al iniciar el escáner:', err);
+                alert('No se pudo acceder a la cámara. Por favor, verifica los permisos.');
+                stopScanner();
+            });
+        }
+
+        function stopScanner() {
+            if (html5QrCode) {
+                html5QrCode.stop().then(() => {
+                    html5QrCode.clear();
+                    html5QrCode = null;
+                }).catch((err) => {
+                    console.error('Error al detener el escáner:', err);
+                });
+            }
+
+            document.getElementById('qr-reader').style.display = 'none';
+            document.getElementById('start-scan').style.display = 'inline-block';
+            document.getElementById('stop-scan').style.display = 'none';
+        }
+
+        function handleQRCode(qrData) {
+            stopScanner();
+            
+            const resultDiv = document.getElementById('scan-result');
+            
+            // Buscar producto por ID en el QR
+            // El QR debe contener: product-1, product-2, etc.
+            const match = qrData.match(/product-(\d+)/i);
+            
+            if (match) {
+                const productId = parseInt(match[1]);
+                const product = products.find(p => p.id === productId);
+                
+                if (product) {
+                    resultDiv.innerHTML = `
+                        <p style="color: var(--primary-orange); font-weight: bold;">✅ ¡Producto encontrado!</p>
+                        <p style="margin-top: 0.5rem;">${product.name}</p>
+                    `;
+                    resultDiv.style.display = 'block';
+                    
+                    setTimeout(() => {
+                        showProductDetail(productId);
+                    }, 1500);
+                } else {
+                    resultDiv.innerHTML = `
+                        <p style="color: #e74c3c;">❌ Producto no encontrado</p>
+                        <p style="font-size: 0.9rem; margin-top: 0.5rem;">ID: ${productId}</p>
+                    `;
+                    resultDiv.style.display = 'block';
+                }
+            } else {
+                resultDiv.innerHTML = `
+                    <p style="color: #e74c3c;">❌ Código QR no válido</p>
+                    <p style="font-size: 0.9rem; margin-top: 0.5rem;">Escanea un QR de producto válido</p>
+                `;
+                resultDiv.style.display = 'block';
+            }
+        }
+
+        // Inicializar
+        renderProducts();
+    </script>
+</body>
+</html>
