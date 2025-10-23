@@ -687,7 +687,7 @@
             const resultDiv = document.getElementById('scan-result');
             
             // Buscar producto por ID en el QR
-            // El QR debe contener: product-1, product-2, etc.
+            // El QR puede contener: product-1, #product-2, o el link completo
             const match = qrData.match(/product-(\d+)/i);
             
             if (match) {
@@ -702,6 +702,7 @@
                     resultDiv.style.display = 'block';
                     
                     setTimeout(() => {
+                        window.location.hash = `#product-${productId}`;
                         showProductDetail(productId);
                     }, 1500);
                 } else {
@@ -720,8 +721,28 @@
             }
         }
 
+        // Manejar links directos con hash
+        function handleHashNavigation() {
+            const hash = window.location.hash;
+            
+            if (hash.startsWith('#product-')) {
+                const productId = parseInt(hash.replace('#product-', ''));
+                if (productId && products.find(p => p.id === productId)) {
+                    showProductDetail(productId);
+                    return;
+                }
+            }
+            
+            // Mostrar home por defecto
+            showSection('home');
+        }
+
+        // Escuchar cambios en el hash
+        window.addEventListener('hashchange', handleHashNavigation);
+        
         // Inicializar
         renderProducts();
+        handleHashNavigation();
     </script>
 </body>
 </html>
